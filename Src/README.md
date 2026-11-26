@@ -1,0 +1,110 @@
+# Roadster POMDP skeleton
+
+This is intentionally a small working baseline. The simulator loop exists so
+you can run experiments immediately; the items below are the pieces to fill in
+as you turn it into the final POMDP.
+
+## What is already implemented
+
+- NumPy vehicle state and action containers.
+- Translation-only vehicle dynamics.
+- Ego and adversary vehicles moving toward one another.
+- Noisy observations of the adversary.
+- Collision and successful-passage termination.
+- Basic control-cost and collision rewards.
+- A straight-line adversary policy.
+
+## What to implement next
+
+### 1. Make scenarios configurable
+
+Edit `RoadsterPOMDPEnv.reset()` so it accepts or samples:
+
+- initial positions and velocities;
+- starting lanes;
+- fuel levels;
+- the adversary policy type.
+
+Do not hard-code every experiment in `reset()` once you begin evaluation.
+
+### 2. Complete the adversary model
+
+In `policies.py`, implement meaningful policies for:
+
+- continuing straight;
+- braking;
+- moving left;
+- moving right;
+- randomly selecting a maneuver.
+
+The adversary type should remain in `WorldState` but should not appear in
+`Observation`.
+
+### 3. Improve the reward model
+
+Move the reward calculation from `env.py` into a separate `reward.py` file.
+Add fuel usage, speed loss, trajectory deviation, and minimum-distance costs.
+Later, add the lawful-lane reward here rather than mixing it into dynamics.
+
+### 4. Add tests before adding a planner
+
+Test that:
+
+- zero acceleration preserves the intended motion;
+- acceleration respects bounds;
+- fuel never becomes negative;
+- a known head-on trajectory eventually collides;
+- a sufficient lateral maneuver avoids collision;
+- observations differ from true state when noise is enabled;
+- the hidden adversary type is not exposed in the observation.
+
+### 5. Add the POMDP abstraction
+
+After the simulator is stable, create `pomdp.py` with the corresponding
+`pomdp_py` classes:
+
+```text
+State              -> WorldState
+Action             -> Action
+Observation        -> Observation
+TransitionModel    -> dynamics.py
+ObservationModel   -> env._observe()
+RewardModel        -> reward.py
+PolicyModel        -> available ego actions
+```
+
+The simulator is the ground-truth generative model. The `pomdp_py` classes
+should call into it rather than duplicate the physics.
+
+### 6. Add evaluation policies
+
+Implement these in `policies.py` or a new `ego_policies.py`:
+
+1. Continue straight.
+2. Fixed-direction dodge.
+3. Brake-first heuristic.
+4. Belief-aware POMCP/MCTS policy.
+
+Compare collision rate, minimum separation, fuel use, speed loss, and lateral
+deviation over many random seeds.
+
+Run a first episode from the repository root with:
+
+```bash
+PYTHONPATH=src python - <<'PY'
+import numpy as np
+from roodster import RoadsterPOMDPEnv
+
+env = RoadsterPOMDPEnv(seed=0)
+observation, info = env.reset()
+
+for _ in range(5):
+    observation, reward, terminated, truncated, info = env.step(np.zeros(3))
+    print(info["distance"], reward)
+    if terminated or truncated:
+        break
+PY
+```
+
+Next steps are to add randomized adversary types, configurable scenarios,
+explicit action/observation spaces, and a `pomdp_py` wrapper.
