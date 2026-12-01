@@ -23,7 +23,9 @@ def propagate_vehicle(
     acceleration[2] = max(0.0, acceleration[2])
 
     velocity = state.velocity + acceleration * dt
-    velocity[0] = np.clip(velocity[0], 0.0, max_speed)
+    # Both vehicles share the same world x-axis, so the adversary may have
+    # negative longitudinal velocity while approaching the actor.
+    velocity[0] = np.clip(velocity[0], -max_speed, max_speed)
     velocity[1] = np.clip(velocity[1], -max_lateral_speed, max_lateral_speed)
     velocity[2] = np.clip(velocity[2], -max_vertical_speed, max_vertical_speed)
 

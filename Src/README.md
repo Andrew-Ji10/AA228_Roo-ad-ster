@@ -1,5 +1,63 @@
 # Roadster POMDP skeleton
 
+## Environment setup
+
+From the repository root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+```
+
+Run a quick import check:
+
+```bash
+python -c "import numpy, pomdp_py; from roodster import RoadsterPOMDPEnv; print('setup ok')"
+```
+
+Run tests with:
+
+```bash
+pytest
+```
+
+## Visualize a rollout
+
+```bash
+python - <<'PY'
+import numpy as np
+from roodster import Action, ContinuousRoadsterSimulator, save_trajectory
+
+simulator = ContinuousRoadsterSimulator()
+simulator.reset()
+worlds = [simulator.world]
+
+for _ in range(100):
+    result = simulator.step(Action(np.array([0.0, 0.0, 0.0])),
+                            Action(np.array([0.0, 0.0, 0.0])))
+    worlds.append(result["world"])
+    if result["terminated"] or result["truncated"]:
+        break
+
+save_trajectory(worlds, "trajectory.png")
+print("saved trajectory.png")
+PY
+```
+
+Run the threshold-swerve demo from the repository root:
+
+```bash
+source .venv/bin/activate
+MPLBACKEND=Agg python examples/straight_adversary_swerve.py
+```
+
+This uses a straight-line adversary and an actor that switches into the right
+lane when the observed separation is below its configured threshold. It saves
+the static result to `swerve_demo.png` and the animated result to
+`swerve_demo.gif`. The animation keeps a tail of the previous 35 time steps.
+
 This is intentionally a small working baseline. The simulator loop exists so
 you can run experiments immediately; the items below are the pieces to fill in
 as you turn it into the final POMDP.

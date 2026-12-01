@@ -11,6 +11,7 @@ class VehicleState:
     position: Array  # [x, y, z]
     velocity: Array  # [vx, vy, vz]
     fuel: float
+    signal: int = 0  # 0=off, 1=left, 2=right, 3=up
 
 
 @dataclass
@@ -36,4 +37,5 @@ class Observation:
     ego_fuel: float
     adversary_position: Array
     adversary_velocity: Array
+    adversary_signal: int = 0
 

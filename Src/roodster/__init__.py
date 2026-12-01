@@ -2,6 +2,10 @@
 
 from .env import RoadsterPOMDPEnv
 from .models import Action, Observation, VehicleState, WorldState
+from .observation import ObservationModel
+from .simulator import ContinuousRoadsterSimulator, SimulatorConfig
+from .visualization import animate_trajectory, animate_trajectory_3d, plot_world, plot_trajectory, save_trajectory
+from .Policies import Policy, StraightPolicy
 
 __all__ = [
     "Action",
@@ -9,4 +13,14 @@ __all__ = [
     "RoadsterPOMDPEnv",
     "VehicleState",
     "WorldState",
+    "Policy",
+    "StraightPolicy",
+    "ObservationModel",
+    "ContinuousRoadsterSimulator",
+    "SimulatorConfig",
+    "plot_world",
+    "plot_trajectory",
+    "save_trajectory",
+    "animate_trajectory",
+    "animate_trajectory_3d",
 ]
