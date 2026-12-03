@@ -23,6 +23,43 @@ Run tests with:
 pytest
 ```
 
+## SAC training
+
+Install the RL extras:
+
+```bash
+python -m pip install -e ".[dev,rl]"
+```
+
+Install experiment tracking when needed:
+
+```bash
+python -m pip install -e ".[tracking]"
+wandb login
+```
+
+Train against random or aggressive adversaries:
+
+```bash
+python examples/train_sac.py --adversary random --steps 100000
+python examples/train_sac.py --adversary aggressive --steps 100000
+
+# With Weights & Biases monitoring
+python examples/train_sac.py --adversary random --steps 100000 --wandb
+```
+
+The SAC wrapper uses continuous normalized actions in `[-1, 1]^3`, which it
+rescales to simulator accelerations. It exposes the actor's noisy observation
+as a 14-dimensional vector. The current implementation trains against one
+adversary family at a time; a later curriculum can randomly select between
+families at reset.
+
+All current and future training/planning adapters should follow the same
+Gymnasium-style contract: `reset()` returns `(observation, info)` and `step()`
+returns `(observation, reward, terminated, truncated, info)`. Continuous SAC
+uses `Box` action/observation spaces; future value-iteration and SARSOP
+adapters can use discrete spaces while retaining this same lifecycle.
+
 ## Visualize a rollout
 
 ```bash

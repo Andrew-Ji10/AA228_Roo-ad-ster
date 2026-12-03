@@ -30,15 +30,59 @@ class ContinuousRoadsterSimulator:
         self.config = config or SimulatorConfig()
         self.world: WorldState | None = None
         self.steps = 0
+        self.goal_y = 0.0
+        self.goal_z = 0.0
 
-    def reset(self, world: WorldState | None = None) -> WorldState:
+    def reset(
+        self,
+        world: WorldState | None = None,
+        rng: np.random.Generator | None = None,
+        randomize: bool = False,
+    ) -> WorldState:
         self.steps = 0
-        self.world = world or WorldState(
+        if world is not None:
+            self.world = world
+        elif randomize:
+            if rng is None:
+                rng = np.random.default_rng()
+            self.world = self._sample_world(rng)
+        else:
+            self.world = WorldState(
             ego=VehicleState(np.array([-80., 0., 0.], dtype=np.float32), np.array([15., 0., 0.], dtype=np.float32), 100.),
             adversary=VehicleState(np.array([80., 0., 0.], dtype=np.float32), np.array([-15., 0., 0.], dtype=np.float32), 100.),
             adversary_type=0,
-        )
+            )
+        self.goal_y = float(self.world.ego.position[1])
+        self.goal_z = float(self.world.ego.position[2])
         return deepcopy(self.world)
+
+    @property
+    def goal_position(self) -> np.ndarray:
+        return np.array([self.config.goal_x, self.goal_y, self.goal_z], dtype=np.float32)
+
+    @staticmethod
+    def _sample_world(rng: np.random.Generator) -> WorldState:
+        """Sample a valid head-on encounter for training."""
+        actor_x = rng.uniform(-100.0, -60.0)
+        adversary_x = rng.uniform(60.0, 100.0)
+        actor_y = rng.choice(np.array([-4.0, 0.0, 4.0])) + rng.uniform(-0.5, 0.5)
+        adversary_y = rng.choice(np.array([-4.0, 0.0, 4.0])) + rng.uniform(-0.5, 0.5)
+
+        actor_velocity = np.array([
+            rng.uniform(10.0, 22.0),
+            rng.uniform(-1.0, 1.0),
+            rng.uniform(-0.5, 0.5),
+        ], dtype=np.float32)
+        adversary_velocity = np.array([
+            rng.uniform(-22.0, -10.0),
+            rng.uniform(-1.0, 1.0),
+            rng.uniform(-0.5, 0.5),
+        ], dtype=np.float32)
+        return WorldState(
+            ego=VehicleState(np.array([actor_x, actor_y, 0.0], dtype=np.float32), actor_velocity, rng.uniform(75.0, 100.0)),
+            adversary=VehicleState(np.array([adversary_x, adversary_y, 0.0], dtype=np.float32), adversary_velocity, rng.uniform(75.0, 100.0)),
+            adversary_type=0,
+        )
 
     def step(self, actor_action: Action, adversary_action: Action) -> dict:
         if self.world is None:
@@ -54,6 +98,8 @@ class ContinuousRoadsterSimulator:
         out_of_bounds = not (c.y_min <= self.world.ego.position[1] <= c.y_max)
         return {
             "world": deepcopy(self.world),
+            "actor_action": actor_action.acceleration.copy(),
+            "adversary_action": adversary_action.acceleration.copy(),
             "collision": collision,
             "passed": reached_goal,
             "reached_goal": reached_goal,
@@ -61,6 +107,9 @@ class ContinuousRoadsterSimulator:
             "terminated": collision or reached_goal or out_of_bounds,
             "truncated": self.steps >= c.max_steps,
             "distance": float(np.linalg.norm(self.world.ego.position - self.world.adversary.position)),
+            "goal_position": self.goal_position.copy(),
+            "goal_distance": float(np.linalg.norm(self.world.ego.position - self.goal_position)),
+            "goal_lateral_error": float(abs(self.world.ego.position[1] - self.goal_y)),
         }
 
     def _clip(self, action: Action) -> Action:

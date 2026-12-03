@@ -3,6 +3,7 @@
 from .base import Policy
 from .simple import (
     BrakePolicy,
+    AggressivePolicy,
     FixedActionPolicy,
     LeftPolicy,
     RandomPolicy,
@@ -11,4 +12,4 @@ from .simple import (
     SwerveWhenClosePolicy,
 )
 
-__all__ = ["Policy", "FixedActionPolicy", "StraightPolicy", "BrakePolicy", "LeftPolicy", "RightPolicy", "RandomPolicy", "SwerveWhenClosePolicy"]
+__all__ = ["Policy", "FixedActionPolicy", "StraightPolicy", "BrakePolicy", "LeftPolicy", "RightPolicy", "RandomPolicy", "AggressivePolicy", "SwerveWhenClosePolicy"]

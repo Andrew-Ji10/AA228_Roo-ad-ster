@@ -53,6 +53,23 @@ class RandomPolicy(Policy):
         return Action(actions[choice])
 
 
+class AggressivePolicy(Policy):
+    """Approach the actor quickly and steer toward its lateral position."""
+
+    def __init__(self, longitudinal_acceleration: float = 1.5, lateral_acceleration: float = 2.0):
+        self.longitudinal_acceleration = abs(longitudinal_acceleration)
+        self.lateral_acceleration = abs(lateral_acceleration)
+
+    def act(self, observation: Observation) -> Action:
+        relative = observation.adversary_position - observation.ego_position
+        lateral = np.clip(relative[1], -1.0, 1.0)
+        return Action(np.array([
+            -self.longitudinal_acceleration,
+            -self.lateral_acceleration * lateral,
+            0.0,
+        ], dtype=np.float32))
+
+
 class SwerveWhenClosePolicy(Policy):
     """Move toward the right lane once the observed adversary is close."""
 

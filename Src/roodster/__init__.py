@@ -4,7 +4,14 @@ from .env import RoadsterPOMDPEnv
 from .models import Action, Observation, VehicleState, WorldState
 from .observation import ObservationModel
 from .simulator import ContinuousRoadsterSimulator, SimulatorConfig
-from .visualization import animate_trajectory, animate_trajectory_3d, plot_world, plot_trajectory, save_trajectory
+from .visualization import (
+    animate_trajectory,
+    animate_trajectory_3d,
+    plot_world,
+    plot_trajectory,
+    save_position_components,
+    save_trajectory,
+)
 from .Policies import Policy, StraightPolicy
 
 __all__ = [
@@ -21,6 +28,7 @@ __all__ = [
     "plot_world",
     "plot_trajectory",
     "save_trajectory",
+    "save_position_components",
     "animate_trajectory",
     "animate_trajectory_3d",
 ]

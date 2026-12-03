@@ -1,0 +1,3 @@
+{'adversary': 'straight', 'seed': 0, 'steps': 67, 'reward': 112.80611698627472, 'collision': False, 'reached_goal': np.True_, 'out_of_bounds': False}
+{'adversary': 'random', 'seed': 1, 'steps': 67, 'reward': 112.81710195541382, 'collision': False, 'reached_goal': np.True_, 'out_of_bounds': False}
+{'adversary': 'aggressive', 'seed': 2, 'steps': 66, 'reward': 112.54823392391205, 'collision': False, 'reached_goal': np.True_, 'out_of_bounds': False}

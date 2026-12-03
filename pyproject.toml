@@ -17,6 +17,14 @@ dev = [
     "pytest>=8.0",
     "matplotlib>=3.7",
 ]
+rl = [
+    "gymnasium>=1.0",
+    "stable-baselines3>=2.4",
+    "tensorboard>=2.15",
+]
+tracking = [
+    "wandb>=0.19",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
