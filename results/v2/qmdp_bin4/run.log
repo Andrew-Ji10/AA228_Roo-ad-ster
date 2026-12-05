@@ -1,0 +1,5 @@
+loaded estimated model (60472 transitions)
+1611 states, 411 observations; wrote results/v2/qmdp_bin4/roadster.pomdp in 0s
+QMDP solved in 0s
+QMDP 4 m               mean R    -96.6 | median    -42.4 | collisions   9 (straight 0, random 0, adversarial 9) | oob   0 | propellant/ep   0.4 | jumps 6
+saved to results/v2/qmdp_bin4

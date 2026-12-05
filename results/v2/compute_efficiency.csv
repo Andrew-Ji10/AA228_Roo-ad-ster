@@ -1,0 +1,6 @@
+rank,agent,family,mean_reward,offline_compute_min,inference_ms_per_decision,storage_mb
+1,SAC continuous maneuvers,learned,-25.0,27.5,0.079,3.16
+2,SARSOP 1 m,planned,-28.8,31.605,1.342,240.026
+3,PPO discrete maneuvers,learned,-32.9,21.3,0.073,0.16
+4,SARSOP 2 m,planned,-35.6,2.617,0.466,79.471
+5,QMDP 1 m,planned,-38.6,0.372,0.225,0.026

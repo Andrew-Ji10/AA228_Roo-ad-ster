@@ -1,4 +1,4 @@
-"""Demo: swerve right when a straight-line adversary gets close."""
+"""Demo: swerve right when a straight-line adversary gets close, then return."""
 
 from pathlib import Path
 import sys
@@ -15,7 +15,7 @@ from roodster.Policies import StraightPolicy, SwerveWhenClosePolicy  # noqa: E40
 def main() -> None:
     actor_policy = SwerveWhenClosePolicy(
         trigger_distance=60.0,
-        target_lateral_position=-4.0,
+        dodge_offset=-5.0,
     )
     adversary_policy = StraightPolicy()
     env = RoadsterPOMDPEnv(
@@ -41,7 +41,7 @@ def main() -> None:
     animate_trajectory_3d(worlds, animation_3d_path, trail_length=35, interval_ms=60)
     print(f"steps: {step + 1}")
     print(f"collision: {info['collision']}")
-    print(f"passed: {info['passed']}")
+    print(f"reached end: {info['reached_end']}")
     print(f"final distance: {info['distance']:.2f} m")
     print(f"saved: {output_path}")
     print(f"saved animation: {animation_path}")

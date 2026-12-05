@@ -1,0 +1,11 @@
+loaded estimated model (56395 transitions)
+7767 states, 1959 observations; wrote results/v2/sarsop_bin2/roadster.pomdp in 1s
+SARSOP finished in 135s: 1150 alpha vectors
+-------------------------------------------------------------------------------
+ 125.91  128     1219     -62.5574   -61.5592   0.998258    1150     404      
+-------------------------------------------------------------------------------
+
+Writing out policy ...
+  output file : results/v2/sarsop_bin2/roadster.policy
+SARSOP 2 m             mean R    -35.6 | median    -35.4 | collisions   0 (straight 0, random 0, adversarial 0) | oob   0 | propellant/ep   0.0 | jumps 0
+saved to results/v2/sarsop_bin2

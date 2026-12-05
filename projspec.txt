@@ -1,0 +1,121 @@
+Final Project Proposal: Tesla Roo(d)ster
+Automated Collision Avoidance With Uncertainty (Who’s Chicken)
+Tim Simka
+Nihal Gulati
+Andrew Ji
+tsimka@stanford.edu
+nihalg@stanford.edu
+adrewji@stanford.edu
+AA228/CS238, Stanford University
+1. Goal
+With the launch of the Tesla Roadster comes a world where everyday commercial vehicles
+will need to solve real-time collision avoidance problems, now in 3D! We want to model
+a collision avoidance problem between two Tesla Roadsters as a POMDP, modeling state,
+action, and interaction uncertainty, and compare algorithms that aim to make optimal
+maneuvers against heuristic agents and itself.
+To accurately model this environment, we plan to build upon existing research in au-
+tonomous spacecraft collision avoidance, particularly the work of Kim et al. (2026), which
+formulates multi-spacecraft collision avoidance under communication constraints as a semi-
+decentralized partially observable Markov decision process (POMDP). Drawing inspiration
+from this framework, we aim to model uncertainty, dynamic interactions, and intermit-
+tent communication between agents. We plan to explore Soft Actor-Critic (SAC) as a
+reinforcement learning approach for continuous control and adaptive collision avoidance
+(Haarnoja et al., 2018). Additionally, we hope to investigate the feasibility of employ-
+ing vision-language-action (VLA) models to incorporate multimodal information into the
+decision-making process, building on recent advances in general-purpose robotic policies
+(Kim et al., 2024).
+This project will become highly relevant when the Roadster hits public roads (Bogost,
+2026).
+Figure 1: The future of transportation.
+1
+2. Decision Making
+Two or more Tesla Roadsters will be heading for each other towards a head-on collision.
+Our agent will have an action space where it will be able to drive in different directions or
+initiate a limited jump. It will need to make a decision on how to best avoid the collision
+at each time step, taking into account the observed current state (its position and velocity,
+and the same for its counterpart(s), as well as any signaling). The agent will be rewarded
+based on multiple factors, including avoidance distance, time saved, resources used (battery
+charge/cold gas propellant), and ride smoothness (to maximize the Tesla safety score and
+minimize insurance premiums).
+3. Sources of Uncertainty
+In this problem, the agent will encounter a few different sources of uncertainty that fall into
+the following categories:
+1. Interaction uncertainty: The other driver’s intended policy is uncertain. The other
+driver may take no action or dodge in an unknown way. Additionly they may choose
+to signal, not signal, or incorrectly signal their intentions.
+2. Outcome uncertainty: Physics will mostly be deterministic but will have noise at-
+tached to each action according to a probability distribution
+3. State uncertainty: We will include sensor uncertainty so that the car’s relative posi-
+tions and velocities are not perfectly known.
+4. Sketches of Solution (Optional)
+We plan to develop a simulation of the situation, then train and compare a few different
+reinforcement learning & trajectory planning algorithms. Specifically, they will be evaluated
+based on a combination of the training time needed, as well as the reliability/safety of the
+agent under a variety of circumstances.
+References
+Ian Bogost. The flying car must never be built. The Atlantic, October 2026. URL https:
+//www.theatlantic.com/ideas/2026/10/tesla-elon-musk-roadster/689059/.
+Tuomas Haarnoja, Aurick Zhou, Pieter Abbeel, and Sergey Levine. Soft actor-critic: Off-
+policy maximum entropy deep reinforcement learning with a stochastic actor. In Inter-
+national Conference on Machine Learning, 2018.
+Grace Ra Kim et al. Semi-decentralized multi-spacecraft collision avoidance under commu-
+nication constraints. arXiv preprint arXiv:2607.26570, 2026.
+Moo Jin Kim et al. Openvla: An open-source vision-language-action model. arXiv preprint
+arXiv:2406.09246, 2024.
+
+
+Tim Simka
+Nihal Gulati
+Andrew Ji
+tsimka@stanford.edu
+nihalg@stanford.edu
+adrewji@stanford.edu
+AA228/CS238, Stanford University
+1. Introduction
+Our project focuses on collision avoidance between two rocket Tesla Roadsters as a POMDP.
+2. Proposed Timeline
+1. Week 8: Define the POMDP (discussed later in the report)
+2. Week 9: Build the simulation environment in software (define the transition model &
+ensure agents may interact with it).
+3. Thanksgiving Break: Implement adversarial & agent vehicle policies (& eat turkey).
+4. Week 10: Finish any incomplete work and complete the report.
+3. Defining the POMDP
+1. States: will be defined by 16 variables, 8 per agent. Our agent and adversary will
+both have continuous 3D position and 3D velocity in a 200x25x25m (length x width
+x height) space, a ”propellant remaining” gauge, and a discrete turn signal with left,
+right, and off states.
+S = (pagent, vagent, padversary, vadversary, fadversary, fagent, gthrust) (1)
+2. Actions: When responding to the observation, the agent will be able to set the con-
+tinuous 3D acceleration of the vehicle, capped by a 2G magnitude, as well as the turn
+signal it indicates towards the adversary.
+A = (aagent, fagent) (2)
+3. Observations: the agents will be able to observe their adversary’s position and velocity
+plus a Gaussian noise factor (constant standard distribution, random bias initialized
+per simulation). They will be able to perfectly perceive the other’s turn signal.
+O = (p′
+agent, v′
+agent, p′
+adversary, v′
+adversary, fadversary, fagent, gthrust) (3)
+4. Transitions: The transitions will incorporate action uncertainty into the simulation
+environment. Specifically, we plan on modeling thrust & driving acceleration as gaus-
+sian distributions (potentially biased).
+5. Rewards: A small negative reward for the commanded acceleration magnitude, a large
+negative reward on entering the hitbox of the adversary, and moderately negative
+reward for how your trajectory differs from the original starting trajectory (i.e. you
+want to encourage traveling along the initial path).
+1
+4. Algorithms
+1. Deterministic Heuristic: Dodge in a fixed direction and return to the original trajec-
+tory after the opponent passes. We will use this as a baseline to compare RL policies
+against.
+2. Stochastic Planning Algorithm: Implement something similar to Monte Carlo tree
+search, or other tree-search-based polices.
+3. RL Policy: We have not fully decided on the technique (Soft Actor-Critic, PPO), but
+will use neural networks to handle the continuous state space.
+5. Adversary Policies
+We are considering three heuristic policies for the adversarial agents to follow. Our final
+agent will be evaluated against all of these opponent policies.
+1. Baseline: opponent continues on the same trajectory it starts with
+2. Random: the opponent dodges in a random direction
+3. Adversarial: the opponent dodges in the same direction as our agent

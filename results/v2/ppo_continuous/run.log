@@ -1,0 +1,2 @@
+PPO 1003k              mean R   -138.5 | median    -75.1 | collisions   6 (straight 0, random 0, adversarial 6) | oob   0 | propellant/ep   0.0 | jumps 0
+saved to results/v2/ppo_continuous

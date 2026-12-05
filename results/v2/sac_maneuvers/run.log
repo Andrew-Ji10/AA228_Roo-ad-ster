@@ -1,0 +1,16 @@
+     25000 decisions: validation  -157.2 (best  -157.2, 0/6 without improvement)
+     50000 decisions: validation   -84.2 (best   -84.2, 0/6 without improvement)
+     75000 decisions: validation   -72.8 (best   -72.8, 0/6 without improvement)
+    100000 decisions: validation   -69.2 (best   -69.2, 0/6 without improvement)
+    125000 decisions: validation   -68.9 (best   -68.9, 1/6 without improvement)
+    150000 decisions: validation   -66.6 (best   -66.6, 0/6 without improvement)
+    175000 decisions: validation   -59.8 (best   -59.8, 0/6 without improvement)
+    200000 decisions: validation   -66.9 (best   -59.8, 1/6 without improvement)
+    225000 decisions: validation   -58.9 (best   -58.9, 2/6 without improvement)
+    250000 decisions: validation   -57.6 (best   -57.6, 3/6 without improvement)
+    275000 decisions: validation   -60.0 (best   -57.6, 4/6 without improvement)
+    300000 decisions: validation   -58.9 (best   -57.6, 5/6 without improvement)
+    325000 decisions: validation   -56.2 (best   -56.2, 6/6 without improvement)
+trained 325000 decisions; best validation at 325000
+SAC maneuvers (best @325k) mean R    -52.2 | median    -44.9 | collisions   0 (straight 0, random 0, adversarial 0) | oob   0 | propellant/ep   0.2 | jumps 3
+saved to results/v2/sac_maneuvers

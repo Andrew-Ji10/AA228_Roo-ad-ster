@@ -2,14 +2,28 @@
 
 from .base import Policy
 from .simple import (
+    ADVERSARY_TYPES,
+    AdversarialPolicy,
     BrakePolicy,
-    AggressivePolicy,
     FixedActionPolicy,
     LeftPolicy,
-    RandomPolicy,
+    RandomDodgePolicy,
     RightPolicy,
     StraightPolicy,
     SwerveWhenClosePolicy,
+    make_adversary_policy,
 )
 
-__all__ = ["Policy", "FixedActionPolicy", "StraightPolicy", "BrakePolicy", "LeftPolicy", "RightPolicy", "RandomPolicy", "AggressivePolicy", "SwerveWhenClosePolicy"]
+__all__ = [
+    "ADVERSARY_TYPES",
+    "Policy",
+    "FixedActionPolicy",
+    "StraightPolicy",
+    "BrakePolicy",
+    "LeftPolicy",
+    "RightPolicy",
+    "RandomDodgePolicy",
+    "AdversarialPolicy",
+    "SwerveWhenClosePolicy",
+    "make_adversary_policy",
+]

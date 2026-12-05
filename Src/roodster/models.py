@@ -38,4 +38,5 @@ class Observation:
     adversary_position: Array
     adversary_velocity: Array
     adversary_signal: int = 0
+    time_remaining: float = 0.0  # seconds until the fixed episode horizon
 

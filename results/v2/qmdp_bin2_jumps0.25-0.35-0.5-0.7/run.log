@@ -1,0 +1,5 @@
+loaded estimated model (113658 transitions)
+7767 states, 1959 observations; wrote results/v2/qmdp_bin2_jumps0.25-0.35-0.5-0.7/roadster.pomdp in 1s
+QMDP solved in 0s
+QMDP 2 m, 7 actions    mean R    -41.1 | median    -35.4 | collisions   2 (straight 0, random 2, adversarial 0) | oob   0 | propellant/ep   0.4 | jumps 8
+saved to results/v2/qmdp_bin2_jumps0.25-0.35-0.5-0.7

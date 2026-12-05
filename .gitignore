@@ -6,3 +6,24 @@ __pycache__/
 .mypy_cache/
 .DS_Store
 
+tools/
+assets/
+
+# --- Experiment outputs (large or regenerable) ---
+# Only results/v2 (the current rules) is kept, and only its small artifacts:
+# evaluations, logs, per-episode CSV, small model files, summary figure, combined GIFs.
+results/*
+!results/v2/
+results/v2/**/tensorboard/
+results/v2/**/*.pomdp
+results/v2/**/*.policy
+results/v2/*/*.gif
+results/v2/*/*.png
+!results/v2/combined/
+!results/v2/combined/*.gif
+# Older smoke-test outputs (pre-v2 rules); already-tracked files there stay tracked.
+small scale SAC test/*/
+# Training-tool output directories
+runs/
+models/
+wandb/

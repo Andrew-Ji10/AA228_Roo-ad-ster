@@ -3,6 +3,7 @@
 from .env import RoadsterPOMDPEnv
 from .models import Action, Observation, VehicleState, WorldState
 from .observation import ObservationModel
+from .reward import RewardConfig, RewardModel
 from .simulator import ContinuousRoadsterSimulator, SimulatorConfig
 from .visualization import (
     animate_trajectory,
@@ -12,9 +13,10 @@ from .visualization import (
     save_position_components,
     save_trajectory,
 )
-from .Policies import Policy, StraightPolicy
+from .Policies import ADVERSARY_TYPES, Policy, StraightPolicy, make_adversary_policy
 
 __all__ = [
+    "ADVERSARY_TYPES",
     "Action",
     "Observation",
     "RoadsterPOMDPEnv",
@@ -22,6 +24,9 @@ __all__ = [
     "WorldState",
     "Policy",
     "StraightPolicy",
+    "make_adversary_policy",
+    "RewardConfig",
+    "RewardModel",
     "ObservationModel",
     "ContinuousRoadsterSimulator",
     "SimulatorConfig",

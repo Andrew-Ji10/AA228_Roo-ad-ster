@@ -50,9 +50,9 @@ python examples/train_sac.py --adversary random --steps 100000 --wandb
 
 The SAC wrapper uses continuous normalized actions in `[-1, 1]^3`, which it
 rescales to simulator accelerations. It exposes the actor's noisy observation
-as a 14-dimensional vector. The current implementation trains against one
-adversary family at a time; a later curriculum can randomly select between
-families at reset.
+as a 14-dimensional vector. At each reset the hidden adversary type
+(`straight`, `random`, `adversarial`) is sampled uniformly and never observed;
+pass `adversary_types=("adversarial",)` to train or evaluate against one type.
 
 All current and future training/planning adapters should follow the same
 Gymnasium-style contract: `reset()` returns `(observation, info)` and `step()`
@@ -102,12 +102,20 @@ as you turn it into the final POMDP.
 ## What is already implemented
 
 - NumPy vehicle state and action containers.
-- Translation-only vehicle dynamics.
+- Translation-only dynamics in a 200 x 25 x 25 m corridor: 1G cap on the
+  commanded net acceleration (gravity excluded), gravity and a ground plane,
+  and rocket propellant spent on liftoff and while airborne (`dynamics.py`).
 - Ego and adversary vehicles moving toward one another.
 - Noisy observations of the adversary.
-- Collision and successful-passage termination.
-- Basic control-cost and collision rewards.
-- A straight-line adversary policy.
+- Hidden adversary type sampled per episode: straight, random dodge (commits
+  to one direction), and adversarial (follows your lateral position with a
+  0.5 s reaction delay).
+- Spec reward in `reward.py`: ride smoothness, landing impact, propellant used, cross-track
+  deviation from the starting trajectory, speed deviation, collision and
+  out-of-bounds penalties.
+- Fixed-length episodes: each lasts the nominal travel time to the end of the
+  track (x = 100), ending early only on a collision or leaving the corridor.
+  Time remaining is part of the observation.
 
 ## What to implement next
 
@@ -137,9 +145,8 @@ The adversary type should remain in `WorldState` but should not appear in
 
 ### 3. Improve the reward model
 
-Move the reward calculation from `env.py` into a separate `reward.py` file.
-Add fuel usage, speed loss, trajectory deviation, and minimum-distance costs.
-Later, add the lawful-lane reward here rather than mixing it into dynamics.
+The reward lives in `reward.py` (`RewardConfig` holds the weights). Possible
+additions: a minimum-clearance cost and the lawful-lane reward.
 
 ### 4. Add tests before adding a planner
 
