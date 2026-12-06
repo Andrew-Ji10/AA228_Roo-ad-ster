@@ -153,38 +153,46 @@ _CAR_COLORS = {"glass": np.array([0.12, 0.14, 0.18]), "wheel": np.array([0.05, 0
 _NOZZLES = [(x, y) for x in (-0.33, 0.30) for y in (-0.15, 0.15)]
 
 
-def _flame_faces(thrust_fraction: float):
+def _flame_faces(thrust_fraction: float, side_weights: tuple[float, float] = (1.0, 1.0)):
     """Cold-gas exhaust plumes (body units) for the given thrust as a fraction of
     max (2G): a translucent gray outer plume and a denser, shorter core under each
-    nozzle (cold gas, so no flame)."""
+    nozzle (cold gas, so no flame). ``side_weights`` = (left, right) scales the
+    left (y > 0) and right nozzles, e.g. to show a roll torque."""
     faces = []
     angles = np.linspace(0, 2 * np.pi, 9)
-    for radius, length, color in ((0.07, 0.14 + 0.46 * thrust_fraction, (0.86, 0.88, 0.91, 0.75)),
-                                  (0.04, 0.08 + 0.26 * thrust_fraction, (0.98, 0.98, 1.00, 0.95))):
-        for nx, ny in _NOZZLES:
+    for nx, ny in _NOZZLES:
+        fraction = thrust_fraction * (side_weights[0] if ny > 0 else side_weights[1])
+        if fraction <= 0.02:
+            continue
+        for radius, length, color in ((0.07, 0.14 + 0.46 * fraction, (0.86, 0.88, 0.91, 0.75)),
+                                      (0.04, 0.08 + 0.26 * fraction, (0.98, 0.98, 1.00, 0.95))):
             apex = np.array([nx, ny, 0.04 - length])
             ring = [np.array([nx + radius * np.cos(a), ny + radius * np.sin(a), 0.04]) for a in angles]
             faces += [(np.array([ring[i], ring[i + 1], apex]), color) for i in range(8)]
     return faces
 
 
-def _car_3d(position, velocity, color, meters_per_box, thrust: float = 0.0, max_thrust: float = 2 * _ROAD.gravity):
+def _car_3d(position, velocity, color, meters_per_box, thrust: float = 0.0, max_thrust: float = 2 * _ROAD.gravity,
+            roll: float = 0.0, side_weights: tuple[float, float] = (1.0, 1.0)):
     """Face vertices (data coords) and colors for a roadster at ``position``.
 
-    The car stays level; yaw follows the on-screen direction of travel. When the
-    cold-gas thrusters fire (``thrust`` > 0, in m/s^2), four gray exhaust plumes
-    are drawn whose length scales with thrust.
+    Yaw follows the on-screen direction of travel; the car is otherwise level
+    unless ``roll`` (radians about its long axis, through its middle) is given.
+    When the cold-gas thrusters fire (``thrust`` > 0, in m/s^2), four gray exhaust
+    plumes are drawn whose length scales with thrust (per side: ``side_weights``).
     """
     box_velocity = np.asarray(velocity, dtype=float) / meters_per_box
     yaw = np.arctan2(box_velocity[1], box_velocity[0]) if np.hypot(*box_velocity[:2]) > 1e-9 else 0.0
     length_box = CAR_WIDTH_M / meters_per_box[1] / (2 * _CAR_HALF_WIDTH)
     c, s_ = np.cos(yaw), np.sin(yaw)
-    rot = np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]])
+    cr, sr = np.cos(roll), np.sin(roll)
+    rot = np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]]) @ np.array([[1, 0, 0], [0, cr, -sr], [0, sr, cr]])
+    pivot = np.array([0.0, 0.0, 0.13])  # roll about the body's middle, not its wheels
     body_color = np.array(to_rgb(color))
-    origin = np.asarray(position, dtype=float)
+    origin = np.asarray(position, dtype=float) + pivot * length_box * meters_per_box
     verts, colors = [], []
     for face, kind in _ROADSTER:
-        box = (face * length_box) @ rot.T
+        box = ((face - pivot) * length_box) @ rot.T
         normal = np.cross(box[1] - box[0], box[2] - box[0])
         n = np.linalg.norm(normal)
         shade = 0.55 + 0.45 * abs(normal @ _LIGHT) / n if n > 0 else 0.8
@@ -192,8 +200,8 @@ def _car_3d(position, velocity, color, meters_per_box, thrust: float = 0.0, max_
         verts.append(origin + box * meters_per_box)
         colors.append((*np.clip(base * shade, 0, 1), 1.0))
     if thrust > 0.05:
-        for face, rgba in _flame_faces(min(thrust / max_thrust, 1.0)):
-            verts.append(origin + ((face * length_box) @ rot.T) * meters_per_box)
+        for face, rgba in _flame_faces(min(thrust / max_thrust, 1.0), side_weights):
+            verts.append(origin + (((face - pivot) * length_box) @ rot.T) * meters_per_box)
             colors.append(rgba)
     return verts, colors
 
@@ -464,6 +472,8 @@ def animate_trajectory_3d(
     rewards: list[float] | None = None,
     observed_adversary: list[np.ndarray] | None = None,
     type_beliefs: list[dict[str, float]] | None = None,
+    actor_roll: list[float] | None = None,
+    actor_side_weights: list[tuple[float, float]] | None = None,
 ):
     """Animate a rollout in 3D with trails, arrows and gauges over the road.
 
@@ -596,7 +606,12 @@ def animate_trajectory_3d(
             thrust = 0.0
             if accelerations is not None and frame < len(accelerations):
                 thrust = rocket_thrust(positions[frame, index], accelerations[frame])
-            verts, colors = _car_3d(positions[frame, index], velocities[frame, index], color, meters_per_box, thrust)
+            roll = actor_roll[frame] if index == 0 and actor_roll is not None else 0.0
+            weights = (1.0, 1.0)
+            if index == 0 and actor_side_weights is not None and frame < len(actor_side_weights):
+                weights = actor_side_weights[frame]
+            verts, colors = _car_3d(positions[frame, index], velocities[frame, index], color, meters_per_box, thrust,
+                                    roll=roll, side_weights=weights)
             mesh.set_verts(verts)
             mesh.set_facecolor(colors)
         # Matplotlib draws whole collections in zorder, not by depth: put the car
